@@ -1,0 +1,10 @@
+[
+  { "name": "Dashboard", "icon": "🏠", "routeName": "adminDashboard" },
+  { "name": "Movie Catalog", "icon": "🎬", "routeName": "adminMovieCatalog" },
+  { "name": "Cinema Catalog", "icon": "🎟️", "routeName": "adminCinemaCatalog" },
+  { "name": "TixFun Catalog", "icon": "🎉", "routeName": "adminTixFunCatalog" },
+  { "name": "Food Catalog", "icon": "🍿", "routeName": "adminFoodCatalog" },
+  { "name": "Vouchers", "icon": "🎁", "routeName": "adminVoucherCatalog" },
+  { "name": "Blogs Lists", "icon": "📝", "routeName": "adminBlogList" },
+  { "name": "Transaction Log", "icon": "📈", "routeName": "adminTransactionLog" }
+]
