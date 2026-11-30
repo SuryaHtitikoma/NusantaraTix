@@ -93,8 +93,10 @@ Setiap node pada klaster (`10.10.3.164`, `10.10.3.7`, `10.10.2.197`, `10.10.2.23
 **A. Untuk Laptop Koordinator (`10.10.3.164`):**
 
 ```powershell
+del certs\node.crt, certs\node.key       --(klo sebelumnya udah ada)
+
 .\cockroach.exe cert create-node `
-10.10.3.164 `
+<IP_LAPTOP_KAMU> `
 localhost `
 127.0.0.1 `
 --certs-dir=certs `
@@ -132,7 +134,7 @@ Jalankan perintah berikut di `10.10.3.164` (dan sesuaikan `--listen-addr`, `--ht
 ```powershell
 .\cockroach.exe start `
 --certs-dir=certs `
---store=nodeKevin_SECURE `
+--store=nodeSurya `
 --listen-addr=10.10.3.164:26257 `
 --http-addr=10.10.3.164:8080 `
 --join="10.10.3.164:26257,10.10.3.7:26257,10.10.2.197:26257,10.10.2.239:26257,10.10.3.134:26257,10.10.3.161:26257" `
