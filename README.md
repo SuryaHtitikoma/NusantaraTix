@@ -57,3 +57,118 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Cara run CockroachDB
+
+## untuk run tanpa --insecure
+
+Untuk menjalankan perintah PowerShell pada gambar tanpa `--insecure`, flag tersebut diganti dengan `--certs-dir=certs` menggunakan sertifikat TLS yang ditandatangani oleh satu **Certificate Authority (CA)** yang sama untuk seluruh laptop anggota klaster.
+
+### 1. Buat Root CA & Client Cert (Cukup di 1 Laptop Koordinator, misal `10.10.3.164`)
+
+Buka PowerShell di folder `cockroach.exe` pada satu laptop koordinator, lalu buat sertifikat induk (`ca.crt` & `ca.key`) beserta sertifikat klien untuk `root`:
+
+```powershell
+# 1. Buat folder penyimpanan sertifikat publik dan kunci privat CA
+mkdir certs, my-safe-directory
+
+# 2. Generate Root CA (hanya dilakukan sekali di 1 laptop!)
+.\cockroach.exe cert create-ca `
+--certs-dir=certs `
+--ca-key=my-safe-directory\ca.key
+
+# 3. Generate sertifikat client untuk user root (dipakai saat init & masuk SQL shell)
+.\cockroach.exe cert create-client root `
+--certs-dir=certs `
+--ca-key=my-safe-directory\ca.key
+
+```
+
+---
+
+### 2. Buat Sertifikat Node (`node.crt` & `node.key`) untuk Tiap IP Laptop
+
+Setiap node pada klaster (`10.10.3.164`, `10.10.3.7`, `10.10.2.197`, `10.10.2.239`, `10.10.3.134`, `10.10.3.161`) wajib memiliki `node.crt` yang mencantumkan IP masing-masing dan ditandatangani oleh `ca.key` yang sama dari Tahap 1.
+
+**A. Untuk Laptop Koordinator (`10.10.3.164`):**
+
+```powershell
+.\cockroach.exe cert create-node `
+10.10.3.164 `
+localhost `
+127.0.0.1 `
+--certs-dir=certs `
+--ca-key=my-safe-directory\ca.key
+
+```
+
+**B. Untuk Laptop Anggota Lain (Contoh Laptop ke-2 dengan IP `10.10.3.7`):**
+Buat folder sementara di laptop koordinator untuk men-generate sertifikat milik anggota, lalu kirim isinya ke laptop yang bersangkutan:
+
+```powershell
+mkdir certs_node2
+copy certs\ca.crt certs_node2\
+
+.\cockroach.exe cert create-node `
+10.10.3.7 `
+localhost `
+127.0.0.1 `
+--certs-dir=certs_node2 `
+--ca-key=my-safe-directory\ca.key
+
+```
+
+- **Distribusi file ke anggota:** Kirim 3 file dari `certs_node2` (`ca.crt`, `node.crt`, dan `node.key`) ke dalam folder `certs` di laptop `10.10.3.7`. **Jangan** membagikan `ca.key`.
+- Ulangi langkah **B** untuk keempat IP anggota lainnya (`10.10.2.197`, `10.10.2.239`, `10.10.3.134`, `10.10.3.161`).
+
+---
+
+### 3. Jalankan Node Tanpa `--insecure` (Pengganti Perintah di Gambar)
+
+Pastikan folder `--store` lama yang pernah dipakai mode `--insecure` (`nodeKevin_NEW`) **dihapus terlebih dahulu atau diganti nama foldernya**, karena CockroachDB menolak menyalakan _store_ bekas _insecure_ ke mode _secure_.
+
+Jalankan perintah berikut di `10.10.3.164` (dan sesuaikan `--listen-addr`, `--http-addr`, serta `--store` di laptop anggota lainnya):
+
+```powershell
+.\cockroach.exe start `
+--certs-dir=certs `
+--store=nodeKevin_SECURE `
+--listen-addr=10.10.3.164:26257 `
+--http-addr=10.10.3.164:8080 `
+--join="10.10.3.164:26257,10.10.3.7:26257,10.10.2.197:26257,10.10.2.239:26257,10.10.3.134:26257,10.10.3.161:26257" `
+--max-offset=2s
+
+```
+
+---
+
+### 4. Inisialisasi Klaster & Buat Akun Login Web Console
+
+Setelah semua node berjalan dan saling menunggu koneksi _join_:
+
+1. **Inisialisasi klaster** (jalankan 1 kali saja dari laptop `10.10.3.164`):
+
+```powershell
+.\cockroach.exe init `
+--certs-dir=certs `
+--host=10.10.3.164:26257
+
+```
+
+2. **Buka SQL Shell dalam mode secure:**
+
+```powershell
+.\cockroach.exe sql `
+--certs-dir=certs `
+--host=10.10.3.164:26257
+
+```
+
+3. **Buat user ber-password untuk login DB Console & RBAC:**
+   Dalam mode tanpa `--insecure`, CockroachDB DB Console wajib diakses memakai **HTTPS** (`[https://10.10.3.164:8080](https://10.10.3.164:8080)`) dan meminta login user yang memiliki password:
+
+```sql
+CREATE USER admin_tiket WITH PASSWORD 'PasswordKuat123!';
+GRANT admin TO admin_tiket;
+
+```
