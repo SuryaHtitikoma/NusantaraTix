@@ -174,3 +174,7 @@ CREATE USER admin_tiket WITH PASSWORD 'PasswordKuat123!';
 GRANT admin TO admin_tiket;
 
 ```
+
+## Note :
+
+Lebih baik cockroachDB dan duckDB ada di folder ini.
