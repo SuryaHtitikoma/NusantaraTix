@@ -174,3 +174,24 @@ CREATE USER admin_tiket WITH PASSWORD 'PasswordKuat123!';
 GRANT admin TO admin_tiket;
 
 ```
+
+### Connect the Laravel application to CockroachDB
+
+The cluster commands above start CockroachDB; Laravel must also be configured to use its PostgreSQL-compatible SQL endpoint. Copy `.env.example` to `.env`, then set:
+
+```dotenv
+DB_CONNECTION=pgsql
+DB_HOST=10.10.3.164
+DB_PORT=26257
+DB_DATABASE=db_ticketing_lama_coba
+DB_USERNAME=<application-user>
+DB_PASSWORD=<application-user-password>
+DB_SSLMODE=verify-full
+DB_SSLROOTCERT=C:/path/to/certs/ca.crt
+```
+
+Use the address that appears in the CockroachDB node certificate. If your cluster requires client-certificate authentication, also set `DB_SSLCERT` and `DB_SSLKEY` to the application user's client certificate and private key. Keep passwords and private keys out of source control. Do not use the example `admin_tiket` account for the application; create an application-specific SQL user with only the permissions it needs.
+
+The PostgreSQL config accepts the SSL settings above, while the existing MySQL connection remains available by setting `DB_CONNECTION=koneksi`. The app's `insertGetId` calls specify their actual key columns so inserts can work with PostgreSQL-style `RETURNING`.
+
+**The database schema still needs preparation:** `database_baru.sql` is a MySQL dump and cannot be imported directly into CockroachDB. No CockroachDB-compatible schema/data export is currently included in this repository, so generate and validate one before starting the application. Do not run the default Laravel migrations against that imported schema; they create a different `users` table.

@@ -120,7 +120,7 @@ class CheckoutController extends Controller
                 'user_id'     => $userId,
                 'order_date'  => now(),
                 'total_price' => $validated['total_price'],
-            ]);
+            ], DB::connection()->getDriverName() === 'pgsql' ? 'order_id' : null);
 
             $items = [];
             $itemValidUntils = []; // Track valid_until per inserted item index

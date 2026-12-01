@@ -79,7 +79,7 @@ class AdminTixFunController extends Controller
                 'requires_schedule' => $request->requires_schedule ? 1 : 0,
                 'requires_seat'     => 0,
                 'rating'            => null,
-            ]);
+            ], DB::connection()->getDriverName() === 'pgsql' ? 'product_id' : null);
 
             if ($request->hasFile('image')) {
                 $path = $request->file('image')->store('posters', 'public');

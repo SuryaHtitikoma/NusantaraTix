@@ -24,7 +24,7 @@ class AuthController extends Controller
                 'member_start'      => now(),
                 'phone_number'      => $request->phone,
                 'points'            => 0,
-            ]);
+            ], DB::connection()->getDriverName() === 'pgsql' ? 'user_id' : null);
 
             // 2️⃣ Insert default notification settings
             DB::table('user_notification_setting')->insert([
