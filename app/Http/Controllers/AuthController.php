@@ -24,7 +24,7 @@ class AuthController extends Controller
                 'member_start'      => now(),
                 'phone_number'      => $request->phone,
                 'points'            => 0,
-            ]);
+            ], 'user_id');
 
             // 2️⃣ Insert default notification settings
             DB::table('user_notification_setting')->insert([
@@ -92,8 +92,10 @@ class AuthController extends Controller
         } catch (\Illuminate\Database\QueryException $e) {
             DB::rollBack();
 
-            // Duplicate email
-            if ($e->errorInfo[1] == 1062) {
+            // Duplicate email (MySQL 1062 or PostgreSQL/CockroachDB SQLSTATE 23505)
+            $sqlState = $e->errorInfo[0] ?? null;
+            $driverCode = $e->errorInfo[1] ?? null;
+            if ($sqlState === '23505' || $driverCode == 1062) {
                 return response('email_exists', 409);
             }
 

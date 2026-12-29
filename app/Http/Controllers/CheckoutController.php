@@ -35,7 +35,7 @@ class CheckoutController extends Controller
                 'is_active' => $voucher->is_active,
             ]);
         }
-        return throw new \Exception('Voucher not found');
+        return response()->json(['error' => 'Voucher not found'], 404);
     }
 
     private function generateQRCode()
@@ -120,7 +120,7 @@ class CheckoutController extends Controller
                 'user_id'     => $userId,
                 'order_date'  => now(),
                 'total_price' => $validated['total_price'],
-            ]);
+            ], 'order_id');
 
             $items = [];
             $itemValidUntils = []; // Track valid_until per inserted item index

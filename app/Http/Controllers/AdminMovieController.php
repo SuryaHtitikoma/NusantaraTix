@@ -45,7 +45,7 @@ class AdminMovieController extends Controller
             'requires_seat'     => 1,
             'duration_minutes'  => $request->duration_minutes,
             'age_rating'        => $request->ageRating,
-        ]);
+        ], 'product_id');
 
         // 2️⃣ Store poster
         $path = $request->file('poster')->store('posters', 'public');

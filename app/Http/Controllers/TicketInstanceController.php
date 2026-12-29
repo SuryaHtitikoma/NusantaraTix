@@ -24,6 +24,7 @@ class TicketInstanceController extends Controller
             ->leftJoin('schedules as s', 'o.schedule_id', '=', 's.schedule_id')
             ->leftJoin('seats', 'o.seat_id', '=', 'seats.seat_id')
             ->where('ord.user_id', $userId)
+            ->where('tp.category_id', '!=', 8)
             ->select(
                 't.ticket_instance_id as id',
                 'tp.name as title',
@@ -72,9 +73,22 @@ class TicketInstanceController extends Controller
             return response()->json(['error' => 'QR code is required'], 400);
         }
 
-        // Update ticket instance status to 'used'
+        // Verify ownership and ensure the ticket has not already been used
+        $ticket = DB::table('ticket_instances as t')
+            ->join('order_items as oi', 't.order_item_id', '=', 'oi.order_item_id')
+            ->join('orders as ord', 'oi.order_id', '=', 'ord.order_id')
+            ->where('t.qr_code', $qrCode)
+            ->where('ord.user_id', $userId)
+            ->whereRaw("COALESCE(t.status, 'active') != 'used'")
+            ->select('t.ticket_instance_id')
+            ->first();
+
+        if (!$ticket) {
+            return response()->json(['error' => 'Ticket not found or already used'], 404);
+        }
+
         $updated = DB::table('ticket_instances')
-            ->where('qr_code', $qrCode)
+            ->where('ticket_instance_id', $ticket->ticket_instance_id)
             ->update(['status' => 'used']);
 
         if ($updated) {

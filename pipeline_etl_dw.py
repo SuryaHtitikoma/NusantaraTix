@@ -1,8 +1,9 @@
+import os
 import duckdb
 import time
 
 # Konfigurasi koneksi CockroachDB (OLTP Source)
-CRDB_URI = "postgresql://root@localhost:26257/app_db?sslmode=disable"
+CRDB_URI = os.getenv("CRDB_URI", "postgresql://root@localhost:26257/app_db?sslmode=disable")
 
 # File DuckDB untuk Staging (Bebek 1) & Data Warehouse (Bebek 2)
 STAGING_DB = "staging.duckdb"
@@ -132,8 +133,8 @@ def run_etl_pipeline():
             DENSE_RANK() OVER (ORDER BY event_code)::INT AS event_key,
             event_code,
             CASE
-                WHEN CAST(SPLIT_PART(event_code, '-', 2) AS INT) <= 150 THEN 'Concert & Music'
-                WHEN CAST(SPLIT_PART(event_code, '-', 2) AS INT) <= 350 THEN 'Tech & Seminar'
+                WHEN TRY_CAST(SPLIT_PART(event_code, '-', 2) AS INT) <= 150 THEN 'Concert & Music'
+                WHEN TRY_CAST(SPLIT_PART(event_code, '-', 2) AS INT) <= 350 THEN 'Tech & Seminar'
                 ELSE 'Sports & Festival'
             END AS event_category
         FROM (SELECT DISTINCT event_code FROM clean_tickets);

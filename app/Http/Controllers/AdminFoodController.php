@@ -60,7 +60,7 @@ class AdminFoodController extends Controller
                 'requires_seat'     => 0,
                 'duration_minutes'  => null,
                 'age_rating'        => null,
-            ]);
+            ], 'product_id');
 
             $path = $request->file('poster')->store('food', 'public');
 

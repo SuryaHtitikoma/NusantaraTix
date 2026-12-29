@@ -49,45 +49,44 @@ Route::get('/movies/{id}/schedule', [ScheduleController::class, 'show']);
 // Route::get('/movies/{id}/dates', [MovieController::class, 'dates']);
 Route::get('/movies/{id}/dates', [ScheduleController::class, 'availableDates']);
 Route::get('/schedules/{schedule}/seats', [ScheduleController::class, 'seats']);
-Route::post('/admin/schedules', [AdminScheduleController::class, 'store']);
 
 Route::get('/checkout', [CheckoutController::class, 'index']);
-Route::post('/orders', [CheckoutController::class, 'orders']);
+Route::get('/orders', [CheckoutController::class, 'orders'])->middleware('web');
 Route::post('/orders', [CheckoutController::class, 'store'])->middleware('web');
-Route::get('/vouchers/{id}', [CheckoutController::class, 'voucher']);
 
 Route::get('/food/venues', [VenueController::class, 'foodVenues']);
 Route::get('/food', [FoodController::class, 'allFood']);
 Route::get('/food/{id}', [FoodController::class, 'show']);
 Route::get('/cinema-partners', [VenueController::class, 'partners']);
-
-
-
-Route::post('/admin/movies', [AdminMovieController::class, 'store']);
-Route::put('/admin/movies/{product}', [AdminMovieController::class, 'update']);
-Route::delete('/admin/movies/{product}', [AdminMovieController::class, 'destroy']);
-Route::post('/admin/food', [AdminFoodController::class, 'store']);
-Route::get('/admin/food/{id}', [AdminFoodController::class, 'show']);
-Route::put('/admin/food/{id}', [AdminFoodController::class, 'update']);
-Route::get('/cinema-partners', [VenueController::class, 'partners']);
 Route::get('/venues/{id}', [VenueController::class, 'show']);
-Route::post('venues/{venue}/studios',[StudioController::class, 'store']);
-Route::get('/admin/venues-with-studios', [AdminVenueController::class, 'venuesWithStudios']);
-Route::post('/admin/venues', [AdminVenueController::class, 'store']);
-Route::post('/admin/tixfun', [AdminTixFunController::class, 'store']);
-Route::get('/admin/tixfun/{id}', [AdminTixFunController::class, 'show']);
-Route::put('/admin/tixfun/{id}', [AdminTixFunController::class, 'update']);
-Route::delete('/admin/tixfun/{id}', [AdminTixFunController::class, 'destroy']);
-Route::get('/admin/dashboard', [AdminDashboardController::class, 'index']);
-Route::get('/admin/transactions', [AdminTransactionController::class, 'index']);
-Route::get('/posts', [PostController::class, 'index']);
-Route::post('/posts', [PostController::class, 'store']);
-Route::delete('/posts/{id}', [PostController::class, 'destroy']);
-Route::get('/posts/{id}', [PostController::class, 'show']);
-Route::put('/posts/{id}', [PostController::class, 'update']);
 
-// Admin Voucher Management
-Route::get('/admin/vouchers', [VoucherController::class, 'adminIndex']);
-Route::post('/admin/vouchers', [VoucherController::class, 'store']);
-Route::put('/admin/vouchers/{id}', [VoucherController::class, 'update']);
-Route::delete('/admin/vouchers/{id}', [VoucherController::class, 'destroy']);
+Route::get('/posts', [PostController::class, 'index']);
+Route::get('/posts/{id}', [PostController::class, 'show']);
+
+Route::middleware(['web', 'auth', 'role:admin'])->group(function () {
+    Route::post('/admin/schedules', [AdminScheduleController::class, 'store']);
+    Route::post('/admin/movies', [AdminMovieController::class, 'store']);
+    Route::put('/admin/movies/{product}', [AdminMovieController::class, 'update']);
+    Route::delete('/admin/movies/{product}', [AdminMovieController::class, 'destroy']);
+    Route::post('/admin/food', [AdminFoodController::class, 'store']);
+    Route::get('/admin/food/{id}', [AdminFoodController::class, 'show']);
+    Route::put('/admin/food/{id}', [AdminFoodController::class, 'update']);
+    Route::post('venues/{venue}/studios', [StudioController::class, 'store']);
+    Route::get('/admin/venues-with-studios', [AdminVenueController::class, 'venuesWithStudios']);
+    Route::post('/admin/venues', [AdminVenueController::class, 'store']);
+    Route::post('/admin/tixfun', [AdminTixFunController::class, 'store']);
+    Route::get('/admin/tixfun/{id}', [AdminTixFunController::class, 'show']);
+    Route::put('/admin/tixfun/{id}', [AdminTixFunController::class, 'update']);
+    Route::delete('/admin/tixfun/{id}', [AdminTixFunController::class, 'destroy']);
+    Route::get('/admin/dashboard', [AdminDashboardController::class, 'index']);
+    Route::get('/admin/transactions', [AdminTransactionController::class, 'index']);
+    Route::post('/posts', [PostController::class, 'store']);
+    Route::put('/posts/{id}', [PostController::class, 'update']);
+    Route::delete('/posts/{id}', [PostController::class, 'destroy']);
+
+    // Admin Voucher Management
+    Route::get('/admin/vouchers', [VoucherController::class, 'adminIndex']);
+    Route::post('/admin/vouchers', [VoucherController::class, 'store']);
+    Route::put('/admin/vouchers/{id}', [VoucherController::class, 'update']);
+    Route::delete('/admin/vouchers/{id}', [VoucherController::class, 'destroy']);
+});
